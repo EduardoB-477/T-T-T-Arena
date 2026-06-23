@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="classico-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTT Arena</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <header>
+        <div class="nav-container">
+            <div class="brand">
+                <i class="fas fa-gamepad"></i>
+                <h1>TTT Arena</h1>
+            </div>
+            <button id="menu-toggle" class="menu-btn"><i class="fas fa-bars"></i></button>
+            <nav id="nav-links">
+                <a href="#" class="nav-item active" data-tab="tab-jogo"><i class="fas fa-th"></i> Tabuleiro</a>
+                <a href="#" class="nav-item" data-tab="tab-perfil"><i class="fas fa-user"></i> Perfil</a>
+                <a href="#" class="nav-item" data-tab="tab-conquistas"><i class="fas fa-trophy"></i> Conquistas</a>
+                <a href="#" class="nav-item" data-tab="tab-ranking"><i class="fas fa-list-ol"></i> Ranking</a>
+                <a href="#" class="nav-item" data-tab="tab-config"><i class="fas fa-cog"></i> Painel</a>
+                <a href="#" class="nav-item" id="secret-nav-item" data-tab="tab-secreta" style="display: none;"><i class="fas fa-user-secret"></i> ???</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- ABA JOGO -->
+        <section id="tab-jogo" class="tab-content active">
+            <div class="game-layout">
+                <div class="control-panel card">
+                    <h3>Configuração da Partida</h3>
+                    <div class="mode-selector">
+                        <button id="btn-pvp" class="btn active">1 vs 1 (Local)</button>
+                        <button id="btn-pve" class="btn">Contra IA</button>
+                    </div>
+                    
+                    <div id="difficulty-box" class="setting-row" style="display: none;">
+                        <label for="ai-difficulty">Dificuldade da IA:</label>
+                        <select id="ai-difficulty" class="custom-select">
+                            <option value="facil">Fácil</option>
+                            <option value="medio">Médio</option>
+                            <option value="imbativel">Imbatível</option>
+                        </select>
+                    </div>
+
+                    <div id="symbol-box" class="setting-row" style="display: none;">
+                        <label for="player-symbol-select">Ordem de Início (Contra IA):</label>
+                        <select id="player-symbol-select" class="custom-select">
+                            <option value="X">Jogar como X (Você inicia)</option>
+                            <option value="O">Jogar como O (IA inicia)</option>
+                        </select>
+                    </div>
+
+                    <!-- Painel Ativo da Trapaça de Quebra de IA -->
+                    <div id="hack-ia-panel" class="setting-row hack-panel" style="display: none;">
+                        <span class="badge-hack"><i class="fas fa-biohazard"></i> Quebra de IA Ativa</span>
+                        <p>Clique em até 2 blocos no tabuleiro para bloqueá-los para a IA antes de começar!</p>
+                        <button id="btn-lock-blocks" class="btn btn-primary" style="font-size: 0.85rem; padding: 6px;">Confirmar Bloqueios</button>
+                    </div>
+
+                    <div id="blitz-timer-container" class="blitz-alert" style="display: none;">
+                        <i class="fas fa-stopwatch"></i> Tempo Restante: <span id="blitz-seconds">5</span>s
+                    </div>
+
+                    <div class="score-display">
+                        <p>Pontos Globais: <strong id="global-points">0</strong></p>
+                    </div>
+                </div>
+
+                <div class="arena">
+                    <div id="status-text" class="status-banner">Sua vez, X!</div>
+                    <div id="board" class="board">
+                        <div class="cell" data-index="0"></div>
+                        <div class="cell" data-index="1"></div>
+                        <div class="cell" data-index="2"></div>
+                        <div class="cell" data-index="3"></div>
+                        <div class="cell" data-index="4"></div>
+                        <div class="cell" data-index="5"></div>
+                        <div class="cell" data-index="6"></div>
+                        <div class="cell" data-index="7"></div>
+                        <div class="cell" data-index="8"></div>
+                    </div>
+                    <div class="arena-actions">
+                        <button id="reset-btn" class="btn btn-primary"><i class="fas fa-redo"></i> Reiniciar Arena</button>
+                        <button id="share-btn" class="btn btn-secondary"><i class="fas fa-share-alt"></i> Compartilhar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA PERFIL -->
+        <section id="tab-perfil" class="tab-content">
+            <div class="card profile-card">
+                <div class="profile-header">
+                    <div id="avatar-preview" class="avatar-frame"></div>
+                    <div>
+                        <input type="text" id="player-name" class="inline-edit-name" value="Jogador 1" maxlength="15">
+                        <p class="badge-level">Nível <span id="profile-level">1</span></p>
+                    </div>
+                </div>
+                <div class="xp-bar-container">
+                    <div class="xp-text">XP: <span id="profile-xp-current">0</span> / <span id="profile-xp-next">100</span></div>
+                    <div class="xp-track"><div id="profile-xp-fill" class="xp-fill"></div></div>
+                </div>
+                <hr>
+                <div class="profile-stats">
+                    <div class="stat-box"><h5>Vitórias</h5><span id="stat-wins">0</span></div>
+                    <div class="stat-box"><h5>Derrotas</h5><span id="stat-losses">0</span></div>
+                    <div class="stat-box"><h5>Empates</h5><span id="stat-draws">0</span></div>
+                </div>
+                <div class="setting-row" style="margin-top: 15px;">
+                    <label for="profile-avatar-select">Mudar Ícone do Perfil:</label>
+                    <select id="profile-avatar-select" class="custom-select">
+                        <option value="fa-user-ninja">Ninja</option>
+                        <option value="fa-user-astronaut">Astronauta</option>
+                        <option value="fa-ghost">Fantasma</option>
+                        <option value="fa-robot">Robô</option>
+                        <option value="fa-hat-wizard">W</option>
+                        <option value="fa-crown">Rei</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA CONQUISTAS -->
+        <section id="tab-conquistas" class="tab-content">
+            <div id="achievements-container" class="grid-container"></div>
+        </section>
+
+        <!-- ABA RANKING -->
+        <section id="tab-ranking" class="tab-content">
+            <div class="card">
+                <h3>Leaderboard Global</h3>
+                <table class="custom-table">
+                    <thead>
+                        <tr><th>Posição</th><th>Usuário</th><th>Pontos</th><th>W/L/D</th></tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ABA PAINEL CONFIGURAÇÕES -->
+        <section id="tab-config" class="tab-content">
+            <div class="card config-card">
+                <h3>Painel de Controle</h3>
+                <div class="setting-row">
+                    <label>Tema de Cores:</label>
+                    <select id="config-theme-select" class="custom-select">
+                        <option value="classico" id="opt-theme-classico">Clássico</option>
+                        <option value="neon" id="opt-theme-neon" disabled>Neon (Bloqueado)</option>
+                        <option value="starfire" id="opt-theme-starfire" disabled>Starfire (Bloqueado)</option>
+                        <option value="golden" id="opt-theme-golden" disabled>Golden (Bloqueado)</option>
+                        <option value="matrix" id="opt-theme-matrix" disabled>Matrix (Bloqueado)</option>
+                        <option value="matrixsuprema" id="opt-theme-matrixsuprema" disabled>Matrix Suprema (Bloqueado)</option>
+                        <option value="???" id="opt-theme-???" disabled>??? (Bloqueado)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Iluminação Base:</label>
+                    <button id="config-mode-toggle" class="btn btn-secondary">Escuro</button>
+                </div>
+                <div class="setting-row">
+                    <label>Modo Blitz (Modo Rápido 5s):</label>
+                    <input type="checkbox" id="config-blitz-toggle" class="custom-switch">
+                </div>
+                <div class="setting-row">
+                    <label>Volume dos Efeitos:</label>
+                    <input type="range" id="config-volume" min="0" max="1" step="0.1" value="0.5">
+                </div>
+                <hr>
+                <div class="history-section">
+                    <h4 id="history-summary">Total de Partidas Efetuadas: 0</h4>
+                    <ul id="history-log" class="log-list"></ul>
+                </div>
+                <hr>
+                <button id="danger-reset-btn" class="btn btn-danger">Redefinir Todos os Dados da Conta</button>
+            </div>
+        </section>
+
+        <!-- ABA SECRETA DINÂMICA (OBJETO MISTERIOSO / MERCADO NEGRO) -->
+        <section id="tab-secreta" class="tab-content">
+            <!-- Estado 1: O Objeto Misterioso Encontrado -->
+            <div id="secret-puzzle-state" class="card secret-card text-center">
+                <h3><i class="fas fa-cube" class="shake-effect"></i> Objeto Estranho Detectado</h3>
+                <p style="margin: 15px 0; opacity: 0.85;">O sistema interceptou um artefato criptografado flutuando nos cookies de sessão. Tente quebrar a barreira de frequência.</p>
+                
+                <div class="decryption-box">
+                    <div class="freq-display"><span id="current-frequency">100.0</span> MHz</div>
+                    <button id="btn-tune-freq" class="btn btn-primary"><i class="fas fa-bolt"></i> Sintonizar Sinal</button>
+                </div>
+            </div>
+
+            <!-- Estado 2: Mercado Negro Desbloqueado -->
+            <div id="secret-shop-state" class="card secret-card" style="display: none;">
+                <h3><i class="fas fa-user-secret"></i> Mercado Negro do Sistema</h3>
+                <p style="margin-bottom: 20px; opacity: 0.8;">Frequência estabilizada. Negocie modificadores avançados usando seus Pontos Globais.</p>
+                
+                <div class="shop-grid">
+                    <div class="shop-item card" id="shop-modifier-double">
+                        <h5><i class="fas fa-angle-double-up"></i> Dobro ou Nada</h5>
+                        <p>A próxima vitória contra a IA rende 2x pontos. Se perder, subtrai 10 pontos.</p>
+                        <button class="btn btn-primary btn-buy" data-cost="500">Comprar por 500 pts</button>
+                    </div>
+
+                    <div class="shop-item card" id="shop-modifier-undo">
+                        <h5><i class="fas fa-undo-alt"></i> Contrarrelógio Místico</h5>
+                        <p>Permite voltar atrás no seu último lance uma vez por partida contra a IA.</p>
+                        <button class="btn btn-primary btn-buy" data-cost="5000">Comprar por 5.000 pts</button>
+                    </div>
+
+                    <div class="shop-item card" id="shop-modifier-break-ai">
+                        <h5><i class="fas fa-radiation"></i> Quebra Crítica de IA</h5>
+                        <p>Habilidade Suprema: Escolha até 2 blocos para banir a IA de jogar neles antes do jogo começar.</p>
+                        <button class="btn btn-primary btn-buy" data-cost="15000">Comprar por 15.000 pts</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 TTT Arena. Todos os direitos reservados.</p>
+            <p><i class="fas fa-code-branch"></i> Versão 5.2 Stable | <a href="mailto:suporte@tttarena.com" style="color:var(--accent-color); text-decoration:none;"><i class="fas fa-envelope"></i> Contatar Suporte</a></p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
